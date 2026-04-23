@@ -22,8 +22,10 @@ import type {
   AnthropicConversationWithMessages,
   AnthropicError,
   AnthropicMessage,
+  Correction,
   CreateAgendaItemBody,
   CreateAnthropicConversationBody,
+  CreateCorrectionBody,
   DashboardStats,
   GenerateQuizBody,
   HealthStatus,
@@ -1455,6 +1457,338 @@ export function useListUpcomingAgendaItems<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary List correction history
+ */
+export const getListCorrectionsUrl = () => {
+  return `/api/corrections`;
+};
+
+export const listCorrections = async (
+  options?: RequestInit,
+): Promise<Correction[]> => {
+  return customFetch<Correction[]>(getListCorrectionsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCorrectionsQueryKey = () => {
+  return [`/api/corrections`] as const;
+};
+
+export const getListCorrectionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCorrections>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listCorrections>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCorrectionsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCorrections>>> = ({
+    signal,
+  }) => listCorrections({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCorrections>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCorrectionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCorrections>>
+>;
+export type ListCorrectionsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List correction history
+ */
+
+export function useListCorrections<
+  TData = Awaited<ReturnType<typeof listCorrections>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listCorrections>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCorrectionsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Submit an exercise (image or link) and get an AI correction
+ */
+export const getCreateCorrectionUrl = () => {
+  return `/api/corrections`;
+};
+
+export const createCorrection = async (
+  createCorrectionBody: CreateCorrectionBody,
+  options?: RequestInit,
+): Promise<Correction> => {
+  return customFetch<Correction>(getCreateCorrectionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createCorrectionBody),
+  });
+};
+
+export const getCreateCorrectionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCorrection>>,
+    TError,
+    { data: BodyType<CreateCorrectionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCorrection>>,
+  TError,
+  { data: BodyType<CreateCorrectionBody> },
+  TContext
+> => {
+  const mutationKey = ["createCorrection"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCorrection>>,
+    { data: BodyType<CreateCorrectionBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCorrection(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCorrectionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCorrection>>
+>;
+export type CreateCorrectionMutationBody = BodyType<CreateCorrectionBody>;
+export type CreateCorrectionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Submit an exercise (image or link) and get an AI correction
+ */
+export const useCreateCorrection = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCorrection>>,
+    TError,
+    { data: BodyType<CreateCorrectionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCorrection>>,
+  TError,
+  { data: BodyType<CreateCorrectionBody> },
+  TContext
+> => {
+  return useMutation(getCreateCorrectionMutationOptions(options));
+};
+
+/**
+ * @summary Get a correction by id
+ */
+export const getGetCorrectionUrl = (id: number) => {
+  return `/api/corrections/${id}`;
+};
+
+export const getCorrection = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Correction> => {
+  return customFetch<Correction>(getGetCorrectionUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCorrectionQueryKey = (id: number) => {
+  return [`/api/corrections/${id}`] as const;
+};
+
+export const getGetCorrectionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCorrection>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCorrection>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCorrectionQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCorrection>>> = ({
+    signal,
+  }) => getCorrection(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCorrection>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCorrectionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCorrection>>
+>;
+export type GetCorrectionQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a correction by id
+ */
+
+export function useGetCorrection<
+  TData = Awaited<ReturnType<typeof getCorrection>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCorrection>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCorrectionQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Delete a correction
+ */
+export const getDeleteCorrectionUrl = (id: number) => {
+  return `/api/corrections/${id}`;
+};
+
+export const deleteCorrection = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteCorrectionUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCorrectionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCorrection>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCorrection>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCorrection"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCorrection>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteCorrection(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCorrectionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCorrection>>
+>;
+
+export type DeleteCorrectionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a correction
+ */
+export const useDeleteCorrection = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCorrection>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCorrection>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteCorrectionMutationOptions(options));
+};
 
 /**
  * @summary Dashboard summary

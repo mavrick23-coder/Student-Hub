@@ -150,6 +150,35 @@ export interface UpdateAgendaItemBody {
   done?: boolean;
 }
 
+export interface Correction {
+  id: number;
+  title: string;
+  prompt?: string | null;
+  sourceUrl?: string | null;
+  imageUrl?: string | null;
+  answer: string;
+  subject?: string | null;
+  createdAt: string;
+}
+
+export type CreateCorrectionBodyImageMediaType =
+  (typeof CreateCorrectionBodyImageMediaType)[keyof typeof CreateCorrectionBodyImageMediaType];
+
+export const CreateCorrectionBodyImageMediaType = {
+  "image/png": "image/png",
+  "image/jpeg": "image/jpeg",
+  "image/gif": "image/gif",
+  "image/webp": "image/webp",
+} as const;
+
+export interface CreateCorrectionBody {
+  prompt?: string;
+  subject?: string;
+  imageBase64?: string;
+  imageMediaType?: CreateCorrectionBodyImageMediaType;
+  url?: string;
+}
+
 export type DashboardStatsSubjectBreakdownItem = {
   subject: string;
   count: number;

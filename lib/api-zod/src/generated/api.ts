@@ -261,6 +261,59 @@ export const ListUpcomingAgendaItemsResponse = zod.array(
 );
 
 /**
+ * @summary List correction history
+ */
+export const ListCorrectionsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  prompt: zod.string().nullish(),
+  sourceUrl: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  answer: zod.string(),
+  subject: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListCorrectionsResponse = zod.array(ListCorrectionsResponseItem);
+
+/**
+ * @summary Submit an exercise (image or link) and get an AI correction
+ */
+export const CreateCorrectionBody = zod.object({
+  prompt: zod.string().optional(),
+  subject: zod.string().optional(),
+  imageBase64: zod.string().optional(),
+  imageMediaType: zod
+    .enum(["image/png", "image/jpeg", "image/gif", "image/webp"])
+    .optional(),
+  url: zod.string().optional(),
+});
+
+/**
+ * @summary Get a correction by id
+ */
+export const GetCorrectionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetCorrectionResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  prompt: zod.string().nullish(),
+  sourceUrl: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  answer: zod.string(),
+  subject: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a correction
+ */
+export const DeleteCorrectionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
  * @summary Dashboard summary
  */
 export const GetDashboardStatsResponse = zod.object({

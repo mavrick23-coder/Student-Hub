@@ -315,6 +315,68 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/AgendaItem"
+  /corrections:
+    get:
+      operationId: listCorrections
+      tags: [corrections]
+      summary: List correction history
+      responses:
+        "200":
+          description: List of corrections
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Correction"
+    post:
+      operationId: createCorrection
+      tags: [corrections]
+      summary: Submit an exercise (image or link) and get an AI correction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCorrectionBody"
+      responses:
+        "201":
+          description: Correction with AI answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Correction"
+  /corrections/{id}:
+    get:
+      operationId: getCorrection
+      tags: [corrections]
+      summary: Get a correction by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Correction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Correction"
+    delete:
+      operationId: deleteCorrection
+      tags: [corrections]
+      summary: Delete a correction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
   /stats/dashboard:
     get:
       operationId: getDashboardStats
@@ -576,6 +638,49 @@ components:
           format: date-time
         done:
           type: boolean
+    Correction:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        prompt:
+          type: string
+          nullable: true
+        sourceUrl:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        answer:
+          type: string
+        subject:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - answer
+        - createdAt
+    CreateCorrectionBody:
+      type: object
+      properties:
+        prompt:
+          type: string
+        subject:
+          type: string
+        imageBase64:
+          type: string
+        imageMediaType:
+          type: string
+          enum: [image/png, image/jpeg, image/gif, image/webp]
+        url:
+          type: string
     DashboardStats:
       type: object
       properties:

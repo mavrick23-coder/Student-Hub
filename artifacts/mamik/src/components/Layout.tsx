@@ -1,14 +1,14 @@
 import { Link, useLocation } from "wouter";
-import { Home, MessageCircle, BookOpen, Calendar, User } from "lucide-react";
+import { Home, MessageCircle, ScanLine, BookOpen, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
 const navItems = [
   { path: "/", label: "Accueil", icon: Home },
-  { path: "/historique", label: "Discussions", icon: MessageCircle },
+  { path: "/historique", label: "Discuter", icon: MessageCircle },
+  { path: "/correction", label: "Corriger", icon: ScanLine },
   { path: "/quiz", label: "Quiz", icon: BookOpen },
   { path: "/agenda", label: "Agenda", icon: Calendar },
-  { path: "/profil", label: "Profil", icon: User },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {

@@ -11,6 +11,8 @@ import { QuizList } from "@/pages/Quiz";
 import { QuizPlay } from "@/pages/QuizPlay";
 import { Agenda } from "@/pages/Agenda";
 import { Profil } from "@/pages/Profil";
+import { Correction } from "@/pages/Correction";
+import { CorrectionDetail } from "@/pages/CorrectionDetail";
 import { queryClient } from "@/lib/queryClient";
 
 function Router() {
@@ -23,6 +25,8 @@ function Router() {
         <Route path="/quiz" component={QuizList} />
         <Route path="/quiz/:id" component={QuizPlay} />
         <Route path="/agenda" component={Agenda} />
+        <Route path="/correction" component={Correction} />
+        <Route path="/correction/:id" component={CorrectionDetail} />
         <Route path="/profil" component={Profil} />
         <Route component={NotFound} />
       </Switch>
