@@ -8,3 +8,160 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface AnthropicConversation {
+  id: number;
+  title: string;
+  createdAt: string;
+}
+
+export interface AnthropicMessage {
+  id: number;
+  conversationId: number;
+  role: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface CreateAnthropicConversationBody {
+  title: string;
+}
+
+export interface SendAnthropicMessageBody {
+  content: string;
+}
+
+export interface AnthropicConversationWithMessages {
+  id: number;
+  title: string;
+  createdAt: string;
+  messages: AnthropicMessage[];
+}
+
+export interface AnthropicError {
+  error: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  choices: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface Quiz {
+  id: number;
+  title: string;
+  topic: string;
+  subject: string;
+  difficulty: string;
+  questions: QuizQuestion[];
+  lastScore?: number | null;
+  lastTotal?: number | null;
+  createdAt: string;
+}
+
+export type GenerateQuizBodyDifficulty =
+  (typeof GenerateQuizBodyDifficulty)[keyof typeof GenerateQuizBodyDifficulty];
+
+export const GenerateQuizBodyDifficulty = {
+  facile: "facile",
+  moyen: "moyen",
+  difficile: "difficile",
+} as const;
+
+export interface GenerateQuizBody {
+  topic: string;
+  subject: string;
+  difficulty: GenerateQuizBodyDifficulty;
+  /**
+   * @minimum 3
+   * @maximum 15
+   */
+  questionCount: number;
+}
+
+export interface SubmitQuizBody {
+  answers: number[];
+}
+
+export interface QuizResult {
+  score: number;
+  total: number;
+  correctIndices: number[];
+}
+
+export type AgendaItemType =
+  (typeof AgendaItemType)[keyof typeof AgendaItemType];
+
+export const AgendaItemType = {
+  devoir: "devoir",
+  examen: "examen",
+  cours: "cours",
+  projet: "projet",
+} as const;
+
+export interface AgendaItem {
+  id: number;
+  title: string;
+  description?: string | null;
+  subject: string;
+  type: AgendaItemType;
+  dueDate: string;
+  done: boolean;
+  createdAt: string;
+}
+
+export type CreateAgendaItemBodyType =
+  (typeof CreateAgendaItemBodyType)[keyof typeof CreateAgendaItemBodyType];
+
+export const CreateAgendaItemBodyType = {
+  devoir: "devoir",
+  examen: "examen",
+  cours: "cours",
+  projet: "projet",
+} as const;
+
+export interface CreateAgendaItemBody {
+  title: string;
+  description?: string;
+  subject: string;
+  type: CreateAgendaItemBodyType;
+  dueDate: string;
+}
+
+export type UpdateAgendaItemBodyType =
+  (typeof UpdateAgendaItemBodyType)[keyof typeof UpdateAgendaItemBodyType];
+
+export const UpdateAgendaItemBodyType = {
+  devoir: "devoir",
+  examen: "examen",
+  cours: "cours",
+  projet: "projet",
+} as const;
+
+export interface UpdateAgendaItemBody {
+  title?: string;
+  description?: string;
+  subject?: string;
+  type?: UpdateAgendaItemBodyType;
+  dueDate?: string;
+  done?: boolean;
+}
+
+export type DashboardStatsSubjectBreakdownItem = {
+  subject: string;
+  count: number;
+};
+
+export interface DashboardStats {
+  upcomingCount: number;
+  examsThisWeek: number;
+  homeworkDueToday: number;
+  quizzesTaken: number;
+  averageScore: number;
+  conversationsCount: number;
+  nextItem?: AgendaItem | null;
+  subjectBreakdown: DashboardStatsSubjectBreakdownItem[];
+}

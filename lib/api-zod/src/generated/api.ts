@@ -14,3 +14,278 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all conversations
+ */
+export const ListAnthropicConversationsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListAnthropicConversationsResponse = zod.array(
+  ListAnthropicConversationsResponseItem,
+);
+
+/**
+ * @summary Create a new conversation
+ */
+export const CreateAnthropicConversationBody = zod.object({
+  title: zod.string(),
+});
+
+/**
+ * @summary Get conversation with messages
+ */
+export const GetAnthropicConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetAnthropicConversationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  createdAt: zod.coerce.date(),
+  messages: zod.array(
+    zod.object({
+      id: zod.number(),
+      conversationId: zod.number(),
+      role: zod.string(),
+      content: zod.string(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Delete a conversation
+ */
+export const DeleteAnthropicConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List messages in a conversation
+ */
+export const ListAnthropicMessagesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListAnthropicMessagesResponseItem = zod.object({
+  id: zod.number(),
+  conversationId: zod.number(),
+  role: zod.string(),
+  content: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListAnthropicMessagesResponse = zod.array(
+  ListAnthropicMessagesResponseItem,
+);
+
+/**
+ * @summary Send a message and receive an AI response (SSE stream)
+ */
+export const SendAnthropicMessageParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SendAnthropicMessageBody = zod.object({
+  content: zod.string(),
+});
+
+/**
+ * @summary List all quizzes
+ */
+export const ListQuizzesResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  topic: zod.string(),
+  subject: zod.string(),
+  difficulty: zod.string(),
+  questions: zod.array(
+    zod.object({
+      id: zod.string(),
+      question: zod.string(),
+      choices: zod.array(zod.string()),
+      correctIndex: zod.number(),
+      explanation: zod.string(),
+    }),
+  ),
+  lastScore: zod.number().nullish(),
+  lastTotal: zod.number().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListQuizzesResponse = zod.array(ListQuizzesResponseItem);
+
+/**
+ * @summary Generate a new quiz with AI
+ */
+export const generateQuizBodyQuestionCountMin = 3;
+export const generateQuizBodyQuestionCountMax = 15;
+
+export const GenerateQuizBody = zod.object({
+  topic: zod.string(),
+  subject: zod.string(),
+  difficulty: zod.enum(["facile", "moyen", "difficile"]),
+  questionCount: zod
+    .number()
+    .min(generateQuizBodyQuestionCountMin)
+    .max(generateQuizBodyQuestionCountMax),
+});
+
+/**
+ * @summary Get a quiz by id
+ */
+export const GetQuizParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetQuizResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  topic: zod.string(),
+  subject: zod.string(),
+  difficulty: zod.string(),
+  questions: zod.array(
+    zod.object({
+      id: zod.string(),
+      question: zod.string(),
+      choices: zod.array(zod.string()),
+      correctIndex: zod.number(),
+      explanation: zod.string(),
+    }),
+  ),
+  lastScore: zod.number().nullish(),
+  lastTotal: zod.number().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a quiz
+ */
+export const DeleteQuizParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Submit answers to a quiz and get a score
+ */
+export const SubmitQuizParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SubmitQuizBody = zod.object({
+  answers: zod.array(zod.number()),
+});
+
+export const SubmitQuizResponse = zod.object({
+  score: zod.number(),
+  total: zod.number(),
+  correctIndices: zod.array(zod.number()),
+});
+
+/**
+ * @summary List all agenda items
+ */
+export const ListAgendaItemsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  subject: zod.string(),
+  type: zod.enum(["devoir", "examen", "cours", "projet"]),
+  dueDate: zod.coerce.date(),
+  done: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListAgendaItemsResponse = zod.array(ListAgendaItemsResponseItem);
+
+/**
+ * @summary Create a new agenda item
+ */
+export const CreateAgendaItemBody = zod.object({
+  title: zod.string(),
+  description: zod.string().optional(),
+  subject: zod.string(),
+  type: zod.enum(["devoir", "examen", "cours", "projet"]),
+  dueDate: zod.coerce.date(),
+});
+
+/**
+ * @summary Update an agenda item (e.g. mark done)
+ */
+export const UpdateAgendaItemParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateAgendaItemBody = zod.object({
+  title: zod.string().optional(),
+  description: zod.string().optional(),
+  subject: zod.string().optional(),
+  type: zod.enum(["devoir", "examen", "cours", "projet"]).optional(),
+  dueDate: zod.coerce.date().optional(),
+  done: zod.boolean().optional(),
+});
+
+export const UpdateAgendaItemResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  subject: zod.string(),
+  type: zod.enum(["devoir", "examen", "cours", "projet"]),
+  dueDate: zod.coerce.date(),
+  done: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete an agenda item
+ */
+export const DeleteAgendaItemParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List upcoming agenda items (next 7 days, not done)
+ */
+export const ListUpcomingAgendaItemsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  subject: zod.string(),
+  type: zod.enum(["devoir", "examen", "cours", "projet"]),
+  dueDate: zod.coerce.date(),
+  done: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListUpcomingAgendaItemsResponse = zod.array(
+  ListUpcomingAgendaItemsResponseItem,
+);
+
+/**
+ * @summary Dashboard summary
+ */
+export const GetDashboardStatsResponse = zod.object({
+  upcomingCount: zod.number(),
+  examsThisWeek: zod.number(),
+  homeworkDueToday: zod.number(),
+  quizzesTaken: zod.number(),
+  averageScore: zod.number(),
+  conversationsCount: zod.number(),
+  nextItem: zod
+    .object({
+      id: zod.number(),
+      title: zod.string(),
+      description: zod.string().nullish(),
+      subject: zod.string(),
+      type: zod.enum(["devoir", "examen", "cours", "projet"]),
+      dueDate: zod.coerce.date(),
+      done: zod.boolean(),
+      createdAt: zod.coerce.date(),
+    })
+    .nullish(),
+  subjectBreakdown: zod.array(
+    zod.object({
+      subject: zod.string(),
+      count: zod.number(),
+    }),
+  ),
+});

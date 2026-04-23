@@ -1,0 +1,54 @@
+import { Link, useLocation } from "wouter";
+import { Home, MessageCircle, BookOpen, Calendar, User } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
+
+const navItems = [
+  { path: "/", label: "Accueil", icon: Home },
+  { path: "/historique", label: "Discussions", icon: MessageCircle },
+  { path: "/quiz", label: "Quiz", icon: BookOpen },
+  { path: "/agenda", label: "Agenda", icon: Calendar },
+  { path: "/profil", label: "Profil", icon: User },
+];
+
+export function Layout({ children }: { children: ReactNode }) {
+  const [location] = useLocation();
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <main className="flex-1 pb-20 max-w-2xl w-full mx-auto">{children}</main>
+      <nav
+        className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-card-border z-50"
+        data-testid="bottom-nav"
+      >
+        <div className="max-w-2xl mx-auto flex items-center justify-around px-2 py-2">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              item.path === "/"
+                ? location === "/"
+                : location.startsWith(item.path);
+            return (
+              <Link
+                key={item.path}
+                href={item.path}
+                data-testid={`nav-link-${item.label.toLowerCase()}`}
+                className={cn(
+                  "flex flex-col items-center gap-1 px-3 py-2 rounded-xl transition-all min-w-[60px]",
+                  isActive
+                    ? "text-primary bg-accent"
+                    : "text-muted-foreground hover-elevate active-elevate-2",
+                )}
+              >
+                <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2} />
+                <span className={cn("text-xs", isActive ? "font-semibold" : "font-medium")}>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
