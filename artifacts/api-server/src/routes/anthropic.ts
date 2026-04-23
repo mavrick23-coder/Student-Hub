@@ -89,6 +89,17 @@ router.post("/conversations/:id/messages", async (req, res) => {
     content: parsed.data.content,
   });
 
+  const isFirstMessage =
+    !conv.title || conv.title.trim() === "" || conv.title === "Nouvelle discussion";
+  if (isFirstMessage) {
+    const raw = parsed.data.content.replace(/\s+/g, " ").trim();
+    const firstSentence = raw.split(/(?<=[.?!])\s/)[0] ?? raw;
+    let title = firstSentence.length > 60 ? firstSentence.slice(0, 57).trim() + "…" : firstSentence;
+    if (!title) title = "Nouvelle discussion";
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+    await db.update(conversations).set({ title }).where(eq(conversations.id, id));
+  }
+
   const history = await db
     .select()
     .from(messages)

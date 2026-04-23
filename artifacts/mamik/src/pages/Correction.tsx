@@ -17,6 +17,8 @@ import {
   ScanLine,
   CheckCircle2,
   ImageIcon,
+  Image as ImageLib,
+  FolderOpen,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -45,6 +47,8 @@ export function Correction() {
   const [, navigate] = useLocation();
   const qc = useQueryClient();
   const { data: history } = useListCorrections();
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const libraryRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<"image" | "url">("image");
   const [imageBase64, setImageBase64] = useState<string | null>(null);
@@ -96,6 +100,8 @@ export function Correction() {
     setImageBase64(null);
     setImageMediaType(null);
     setImagePreview(null);
+    if (cameraRef.current) cameraRef.current.value = "";
+    if (libraryRef.current) libraryRef.current.value = "";
     if (fileRef.current) fileRef.current.value = "";
   };
 
@@ -145,10 +151,32 @@ export function Correction() {
 
             <TabsContent value="image" className="mt-4">
               <input
+                ref={cameraRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleFile(f);
+                }}
+                className="hidden"
+                data-testid="input-camera"
+              />
+              <input
+                ref={libraryRef}
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleFile(f);
+                }}
+                className="hidden"
+                data-testid="input-library"
+              />
+              <input
                 ref={fileRef}
                 type="file"
                 accept={SUPPORTED_TYPES.join(",")}
-                capture="environment"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f) handleFile(f);
@@ -175,20 +203,49 @@ export function Correction() {
                   </Button>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="w-full border-2 border-dashed border-card-border rounded-2xl p-8 text-center hover-elevate active-elevate-2 transition-colors"
-                  data-testid="button-upload"
-                >
-                  <div className="w-14 h-14 rounded-2xl bg-accent flex items-center justify-center mx-auto mb-3">
-                    <ScanLine className="w-7 h-7 text-primary" />
+                <div className="space-y-2">
+                  <div className="text-center pb-1">
+                    <div className="w-14 h-14 rounded-2xl bg-accent flex items-center justify-center mx-auto mb-2">
+                      <ScanLine className="w-7 h-7 text-primary" />
+                    </div>
+                    <p className="font-semibold text-sm text-foreground">Comment veux-tu envoyer l'exercice ?</p>
                   </div>
-                  <p className="font-semibold text-sm">Prendre ou choisir une photo</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Photographie ton exercice ou ton manuel
-                  </p>
-                </button>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => cameraRef.current?.click()}
+                      className="flex flex-col items-center gap-2 px-2 py-4 rounded-xl border border-card-border bg-card hover-elevate active-elevate-2 transition-all"
+                      data-testid="button-camera"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                        <Camera className="w-5 h-5 text-primary" />
+                      </div>
+                      <span className="text-xs font-semibold text-foreground">Photo</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => libraryRef.current?.click()}
+                      className="flex flex-col items-center gap-2 px-2 py-4 rounded-xl border border-card-border bg-card hover-elevate active-elevate-2 transition-all"
+                      data-testid="button-library"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-pink-100 dark:bg-pink-950 flex items-center justify-center">
+                        <ImageLib className="w-5 h-5 text-pink-600 dark:text-pink-300" />
+                      </div>
+                      <span className="text-xs font-semibold text-foreground">Galerie</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      className="flex flex-col items-center gap-2 px-2 py-4 rounded-xl border border-card-border bg-card hover-elevate active-elevate-2 transition-all"
+                      data-testid="button-files"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 flex items-center justify-center">
+                        <FolderOpen className="w-5 h-5 text-amber-600 dark:text-amber-300" />
+                      </div>
+                      <span className="text-xs font-semibold text-foreground">Fichiers</span>
+                    </button>
+                  </div>
+                </div>
               )}
             </TabsContent>
 

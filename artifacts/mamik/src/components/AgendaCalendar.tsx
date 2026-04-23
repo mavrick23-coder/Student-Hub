@@ -122,8 +122,8 @@ export function AgendaCalendar({ items }: { items: CalendarItem[] }) {
                   "aspect-square rounded-xl flex flex-col items-center justify-center gap-1 text-sm transition-all hover-elevate active-elevate-2",
                   !inMonth && "text-muted-foreground/40",
                   inMonth && !isSel && "text-foreground",
-                  isSel && "bg-primary text-primary-foreground font-bold",
-                  !isSel && isTd && "ring-1 ring-primary text-primary font-bold",
+                  isSel && "bg-primary text-white font-bold shadow-md",
+                  !isSel && isTd && "bg-accent text-primary font-bold ring-1 ring-primary/40",
                 )}
               >
                 <span className="leading-none">{format(day, "d")}</span>
@@ -140,7 +140,7 @@ export function AgendaCalendar({ items }: { items: CalendarItem[] }) {
                 {types.length > 0 && isSel && (
                   <div className="flex gap-0.5">
                     {types.map((_, i) => (
-                      <span key={i} className="w-1 h-1 rounded-full bg-primary-foreground/80" />
+                      <span key={i} className="w-1 h-1 rounded-full bg-white" />
                     ))}
                   </div>
                 )}
