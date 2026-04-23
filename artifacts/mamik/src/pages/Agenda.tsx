@@ -29,7 +29,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/PageHeader";
+import { AgendaCalendar } from "@/components/AgendaCalendar";
+import { NotificationToggle } from "@/components/NotificationToggle";
 import { SUBJECTS, TYPES, TYPE_COLORS, subjectColor } from "@/lib/subjects";
 import { cn } from "@/lib/utils";
 import { format, isPast, isToday, isTomorrow } from "date-fns";
@@ -156,7 +159,9 @@ export function Agenda() {
         title="Agenda"
         subtitle="Devoirs, examens, cours, projets"
         right={
-          <Dialog open={open} onOpenChange={setOpen}>
+          <div className="flex items-center gap-1">
+            <NotificationToggle compact />
+            <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button size="icon" className="rounded-full" data-testid="button-new-agenda">
                 <Plus className="w-4 h-4" />
@@ -258,10 +263,20 @@ export function Agenda() {
               </div>
             </DialogContent>
           </Dialog>
+          </div>
         }
       />
 
       <div className="px-4 py-4 space-y-5">
+        <Tabs defaultValue="list">
+          <TabsList className="grid grid-cols-2 w-full">
+            <TabsTrigger value="list" data-testid="tab-list">Liste</TabsTrigger>
+            <TabsTrigger value="calendar" data-testid="tab-calendar">Calendrier</TabsTrigger>
+          </TabsList>
+          <TabsContent value="calendar" className="mt-4">
+            <AgendaCalendar items={items ?? []} />
+          </TabsContent>
+          <TabsContent value="list" className="mt-4 space-y-5">
         {(!items || items.length === 0) && (
           <Card className="p-8 text-center">
             <div className="w-14 h-14 rounded-2xl bg-accent flex items-center justify-center mx-auto mb-3">
@@ -309,6 +324,8 @@ export function Agenda() {
             <div className="space-y-2">{grouped.done.map(renderItem)}</div>
           </section>
         )}
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

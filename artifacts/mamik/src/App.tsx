@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { Switch, Route, Router as WouterRouter } from "wouter";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
@@ -14,6 +15,39 @@ import { Profil } from "@/pages/Profil";
 import { Correction } from "@/pages/Correction";
 import { CorrectionDetail } from "@/pages/CorrectionDetail";
 import { queryClient } from "@/lib/queryClient";
+import {
+  listAgendaItems,
+  getListAgendaItemsQueryKey,
+} from "@workspace/api-client-react";
+import { checkAndFireReminders } from "@/lib/notifications";
+
+function ReminderRunner() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const items = await qc.fetchQuery({
+          queryKey: getListAgendaItemsQueryKey(),
+          queryFn: () => listAgendaItems(),
+          staleTime: 60_000,
+        });
+        if (!cancelled && Array.isArray(items)) {
+          checkAndFireReminders(items);
+        }
+      } catch {
+        // ignore
+      }
+    };
+    run();
+    const interval = setInterval(run, 5 * 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [qc]);
+  return null;
+}
 
 function Router() {
   return (
@@ -39,6 +73,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <ReminderRunner />
           <Router />
         </WouterRouter>
         <Toaster />

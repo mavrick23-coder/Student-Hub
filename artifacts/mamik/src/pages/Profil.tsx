@@ -2,6 +2,7 @@ import { useGetDashboardStats } from "@workspace/api-client-react";
 import { GraduationCap, Trophy, BookOpen, MessageCircle, Calendar, Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/PageHeader";
+import { NotificationToggle } from "@/components/NotificationToggle";
 
 export function Profil() {
   const { data: stats } = useGetDashboardStats();
@@ -35,7 +36,7 @@ export function Profil() {
 
   return (
     <div>
-      <PageHeader title="Profil" subtitle="Tes statistiques d'apprentissage" />
+      <PageHeader title="Profil" subtitle="Tes statistiques d'apprentissage" back="/" />
 
       <div className="px-4 py-4 space-y-5">
         <Card className="p-6 text-center">
@@ -69,6 +70,26 @@ export function Profil() {
             );
           })}
         </div>
+
+        <Card className="p-5">
+          <div className="flex items-start gap-3 mb-3">
+            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5 text-primary" />
+            </div>
+            <div className="flex-1">
+              <h3
+                className="font-bold text-sm"
+                style={{ fontFamily: "Outfit, var(--app-font-sans)" }}
+              >
+                Notifications
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                Reçois des rappels la veille, 1 h avant et au moment de chaque échéance.
+              </p>
+            </div>
+          </div>
+          <NotificationToggle />
+        </Card>
 
         <Card className="p-5 bg-gradient-to-br from-accent to-accent/40 border-card-border">
           <div className="flex items-start gap-3">

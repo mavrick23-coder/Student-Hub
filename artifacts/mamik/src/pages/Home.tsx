@@ -39,9 +39,13 @@ export function Home() {
             Prêt à apprendre ?
           </h1>
         </div>
-        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-primary-foreground">
+        <Link
+          href="/profil"
+          data-testid="link-profile"
+          className="w-11 h-11 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-primary-foreground hover-elevate active-elevate-2"
+        >
           <GraduationCap className="w-6 h-6" />
-        </div>
+        </Link>
       </div>
 
       <Card
