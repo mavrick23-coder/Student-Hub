@@ -1,20 +1,27 @@
 import { Router, type IRouter } from "express";
 import { db, corrections } from "@workspace/db";
 import { anthropic } from "@workspace/integrations-anthropic-ai";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { CreateCorrectionBody } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
-router.get("/", async (_req, res) => {
-  const rows = await db.select().from(corrections).orderBy(desc(corrections.createdAt));
+router.get("/", async (req, res) => {
+  const rows = await db
+    .select()
+    .from(corrections)
+    .where(eq(corrections.userId, req.user!.id))
+    .orderBy(desc(corrections.createdAt));
   res.json(rows);
 });
 
 router.get("/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-  const [row] = await db.select().from(corrections).where(eq(corrections.id, id));
+  const [row] = await db
+    .select()
+    .from(corrections)
+    .where(and(eq(corrections.id, id), eq(corrections.userId, req.user!.id)));
   if (!row) return res.status(404).json({ error: "Not found" });
   res.json(row);
 });
@@ -22,7 +29,9 @@ router.get("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-  await db.delete(corrections).where(eq(corrections.id, id));
+  await db
+    .delete(corrections)
+    .where(and(eq(corrections.id, id), eq(corrections.userId, req.user!.id)));
   res.status(204).end();
 });
 
@@ -173,6 +182,7 @@ router.post("/", async (req, res) => {
     const [created] = await db
       .insert(corrections)
       .values({
+        userId: req.user!.id,
         title,
         prompt: prompt ?? null,
         sourceUrl: sourceUrlStored,

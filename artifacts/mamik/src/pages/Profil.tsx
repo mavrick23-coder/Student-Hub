@@ -1,11 +1,29 @@
+import { Link } from "wouter";
 import { useGetDashboardStats } from "@workspace/api-client-react";
-import { GraduationCap, Trophy, BookOpen, MessageCircle, Calendar, Sparkles } from "lucide-react";
+import {
+  GraduationCap,
+  Trophy,
+  BookOpen,
+  MessageCircle,
+  Calendar,
+  Sparkles,
+  Crown,
+  LogOut,
+  ChevronRight,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { PageHeader } from "@/components/PageHeader";
 import { NotificationToggle } from "@/components/NotificationToggle";
+import { useAuth } from "@/lib/auth";
 
 export function Profil() {
   const { data: stats } = useGetDashboardStats();
+  const { user, logout, refresh } = useAuth();
+
+  const isPremium = user?.plan === "premium";
+  const usage = user?.usage;
 
   const items = [
     {
@@ -46,13 +64,84 @@ export function Profil() {
           <h2
             className="text-xl font-bold"
             style={{ fontFamily: "Outfit, var(--app-font-sans)" }}
+            data-testid="profil-name"
           >
-            Étudiant Mamik
+            {user?.name ?? "Étudiant Mamik"}
           </h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Apprends mieux, chaque jour, avec ton assistant IA.
-          </p>
+          {user?.email && (
+            <p className="text-xs text-muted-foreground mt-1">{user.email}</p>
+          )}
+          <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-xs font-semibold">
+            {isPremium ? (
+              <>
+                <Crown className="w-3.5 h-3.5 text-primary" />
+                <span>Plan Premium</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-3.5 h-3.5 text-primary" />
+                <span>Plan gratuit</span>
+              </>
+            )}
+          </div>
         </Card>
+
+        <Link href="/premium">
+          <Card
+            className="p-4 hover-elevate active-elevate-2 cursor-pointer bg-gradient-to-br from-primary/10 via-card to-card border-primary/20"
+            data-testid="card-premium"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-primary-foreground shrink-0">
+                <Crown className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3
+                  className="font-bold text-sm"
+                  style={{ fontFamily: "Outfit, var(--app-font-sans)" }}
+                >
+                  {isPremium ? "Gérer mon abonnement" : "Passer à Premium"}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {isPremium
+                    ? "Tu profites de tout sans limite."
+                    : "4,99 €/mois — chat et quiz illimités"}
+                </p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0" />
+            </div>
+          </Card>
+        </Link>
+
+        {!isPremium && usage && (
+          <Card className="p-5 space-y-4">
+            <h3
+              className="font-bold text-sm"
+              style={{ fontFamily: "Outfit, var(--app-font-sans)" }}
+            >
+              Utilisation aujourd'hui
+            </h3>
+            <UsageBar
+              label="Messages IA"
+              used={usage.messagesToday}
+              max={usage.maxMessages ?? 0}
+            />
+            <UsageBar
+              label="Quiz"
+              used={usage.quizzesToday}
+              max={usage.maxQuizzes ?? 0}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refresh()}
+              className="w-full"
+              data-testid="button-refresh-usage"
+            >
+              Actualiser
+            </Button>
+          </Card>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           {items.map((item) => {
@@ -91,29 +180,36 @@ export function Profil() {
           <NotificationToggle />
         </Card>
 
-        <Card className="p-5 bg-gradient-to-br from-accent to-accent/40 border-card-border">
-          <div className="flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-            <div>
-              <h3
-                className="font-bold text-sm"
-                style={{ fontFamily: "Outfit, var(--app-font-sans)" }}
-              >
-                Astuce du jour
-              </h3>
-              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-                Demande à Mamik d'expliquer un concept à ta façon, puis génère un quiz sur le même sujet pour vérifier ta compréhension.
-              </p>
-            </div>
-          </div>
-        </Card>
+        <Button
+          variant="outline"
+          onClick={() => logout()}
+          className="w-full"
+          data-testid="button-logout"
+        >
+          <LogOut className="w-4 h-4 mr-2" />
+          Se déconnecter
+        </Button>
 
         <Card className="p-4 text-center">
-          <p className="text-xs text-muted-foreground">
-            Mamik AI — version 1.0
-          </p>
+          <p className="text-xs text-muted-foreground">Mamik AI — version 1.0</p>
         </Card>
       </div>
+    </div>
+  );
+}
+
+function UsageBar({ label, used, max }: { label: string; used: number; max: number }) {
+  const pct = max > 0 ? Math.min(100, (used / max) * 100) : 0;
+  const reached = max > 0 && used >= max;
+  return (
+    <div className="space-y-1.5">
+      <div className="flex justify-between text-xs">
+        <span className="font-medium">{label}</span>
+        <span className={reached ? "text-destructive font-semibold" : "text-muted-foreground"}>
+          {used} / {max}
+        </span>
+      </div>
+      <Progress value={pct} className="h-2" />
     </div>
   );
 }

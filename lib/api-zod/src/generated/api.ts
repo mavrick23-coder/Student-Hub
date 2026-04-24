@@ -8,6 +8,69 @@
 import * as zod from "zod";
 
 /**
+ * @summary Create a new account
+ */
+export const SignupBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+  name: zod.string(),
+});
+
+/**
+ * @summary Log in
+ */
+export const LoginBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+});
+
+export const LoginResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  name: zod.string(),
+  plan: zod.enum(["free", "premium"]),
+});
+
+/**
+ * @summary Get current user
+ */
+export const GetMeResponse = zod
+  .object({
+    id: zod.number(),
+    email: zod.string(),
+    name: zod.string(),
+    plan: zod.enum(["free", "premium"]),
+    usage: zod.object({
+      messagesToday: zod.number(),
+      quizzesToday: zod.number(),
+      maxMessages: zod.number().nullish(),
+      maxQuizzes: zod.number().nullish(),
+      maxQuestionsPerQuiz: zod.number().nullish(),
+    }),
+  })
+  .nullable();
+
+/**
+ * @summary Upgrade to Premium plan
+ */
+export const UpgradePlanResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  name: zod.string(),
+  plan: zod.enum(["free", "premium"]),
+});
+
+/**
+ * @summary Downgrade to Free plan
+ */
+export const DowngradePlanResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  name: zod.string(),
+  plan: zod.enum(["free", "premium"]),
+});
+
+/**
  * Returns server health status
  * @summary Health check
  */
@@ -90,6 +153,10 @@ export const SendAnthropicMessageParams = zod.object({
 
 export const SendAnthropicMessageBody = zod.object({
   content: zod.string(),
+  imageBase64: zod.string().optional(),
+  imageMediaType: zod
+    .enum(["image/png", "image/jpeg", "image/gif", "image/webp"])
+    .optional(),
 });
 
 /**

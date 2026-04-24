@@ -1,20 +1,28 @@
 import { Router, type IRouter } from "express";
 import { db, quizzes, type QuizQuestion } from "@workspace/db";
 import { anthropic } from "@workspace/integrations-anthropic-ai";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { GenerateQuizBody, SubmitQuizBody } from "@workspace/api-zod";
+import { enforceQuizLimit, FREE_QUIZ_QUESTIONS } from "../middlewares/limits";
 
 const router: IRouter = Router();
 
-router.get("/", async (_req, res) => {
-  const rows = await db.select().from(quizzes).orderBy(desc(quizzes.createdAt));
+router.get("/", async (req, res) => {
+  const rows = await db
+    .select()
+    .from(quizzes)
+    .where(eq(quizzes.userId, req.user!.id))
+    .orderBy(desc(quizzes.createdAt));
   res.json(rows);
 });
 
 router.get("/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-  const [row] = await db.select().from(quizzes).where(eq(quizzes.id, id));
+  const [row] = await db
+    .select()
+    .from(quizzes)
+    .where(and(eq(quizzes.id, id), eq(quizzes.userId, req.user!.id)));
   if (!row) return res.status(404).json({ error: "Not found" });
   res.json(row);
 });
@@ -22,19 +30,22 @@ router.get("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-  await db.delete(quizzes).where(eq(quizzes.id, id));
+  await db.delete(quizzes).where(and(eq(quizzes.id, id), eq(quizzes.userId, req.user!.id)));
   res.status(204).end();
 });
 
 const QUIZ_SYSTEM = `Tu es un générateur de quiz pédagogique pour des étudiants français. Tu réponds UNIQUEMENT en JSON valide, sans texte avant ou après. Toutes les questions, choix et explications sont en français.`;
 
-router.post("/", async (req, res) => {
+router.post("/", enforceQuizLimit, async (req, res) => {
   const parsed = GenerateQuizBody.safeParse(req.body);
   if (!parsed.success) {
     req.log.error({ errors: parsed.error.issues }, "Invalid quiz body");
     return res.status(400).json({ error: "Invalid body" });
   }
-  const { topic, subject, difficulty, questionCount } = parsed.data;
+  let { topic, subject, difficulty, questionCount } = parsed.data;
+  if (req.user!.plan !== "premium" && questionCount > FREE_QUIZ_QUESTIONS) {
+    questionCount = FREE_QUIZ_QUESTIONS;
+  }
 
   const prompt = `Génère un quiz de ${questionCount} questions à choix multiples (4 choix par question) sur le sujet suivant.
 
@@ -93,6 +104,7 @@ correctIndex est l'index (0-3) du bon choix. Génère exactement ${questionCount
     const [created] = await db
       .insert(quizzes)
       .values({
+        userId: req.user!.id,
         title: parsedJson.title || topic,
         topic,
         subject,
@@ -115,7 +127,10 @@ router.post("/:id/submit", async (req, res) => {
   const parsed = SubmitQuizBody.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid body" });
 
-  const [quiz] = await db.select().from(quizzes).where(eq(quizzes.id, id));
+  const [quiz] = await db
+    .select()
+    .from(quizzes)
+    .where(and(eq(quizzes.id, id), eq(quizzes.userId, req.user!.id)));
   if (!quiz) return res.status(404).json({ error: "Not found" });
 
   const correctIndices = quiz.questions.map((q) => q.correctIndex);

@@ -1,4 +1,5 @@
 import { integer, jsonb, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { users } from "./users";
 
 export type QuizQuestion = {
   id: string;
@@ -10,6 +11,7 @@ export type QuizQuestion = {
 
 export const quizzes = pgTable("quizzes", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   topic: text("topic").notNull(),
   subject: text("subject").notNull(),

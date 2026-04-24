@@ -11,8 +11,15 @@ const navItems = [
   { path: "/agenda", label: "Agenda", icon: Calendar },
 ];
 
+const HIDE_NAV_ROUTES = ["/welcome", "/login", "/signup"];
+
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
+  const hideNav = HIDE_NAV_ROUTES.some((p) => location === p || location.startsWith(p + "/"));
+
+  if (hideNav) {
+    return <div className="min-h-screen bg-background">{children}</div>;
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

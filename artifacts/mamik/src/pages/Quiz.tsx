@@ -7,7 +7,10 @@ import {
   useDeleteQuiz,
   getListQuizzesQueryKey,
 } from "@workspace/api-client-react";
-import { BookOpen, Plus, Trash2, Loader2, Sparkles, Trophy } from "lucide-react";
+import { BookOpen, Plus, Trash2, Loader2, Sparkles, Trophy, Crown } from "lucide-react";
+import { Link } from "wouter";
+import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -33,20 +36,45 @@ import { cn } from "@/lib/utils";
 export function QuizList() {
   const [, navigate] = useLocation();
   const qc = useQueryClient();
+  const { user, refresh } = useAuth();
+  const { toast } = useToast();
   const { data: quizzes, isLoading } = useListQuizzes();
   const [open, setOpen] = useState(false);
   const [topic, setTopic] = useState("");
   const [subject, setSubject] = useState<string>("Mathématiques");
   const [difficulty, setDifficulty] = useState<string>("moyen");
-  const [count, setCount] = useState(5);
+  const isPremium = user?.plan === "premium";
+  const maxQuestions = isPremium ? 15 : (user?.usage?.maxQuestionsPerQuiz ?? 5);
+  const [count, setCount] = useState(isPremium ? 5 : Math.min(5, maxQuestions));
 
   const generate = useGenerateQuiz({
     mutation: {
       onSuccess: (quiz) => {
         setOpen(false);
         setTopic("");
+        refresh();
         qc.invalidateQueries({ queryKey: getListQuizzesQueryKey() });
         navigate(`/quiz/${quiz.id}`);
+      },
+      onError: (err: unknown) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const status = (err as any)?.status;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const detail = (err as any)?.data?.detail ?? (err as any)?.data?.error;
+        if (status === 402) {
+          toast({
+            title: "Limite atteinte",
+            description: detail ?? "Passe à Premium pour générer plus de quiz.",
+            variant: "destructive",
+          });
+          navigate("/premium");
+          return;
+        }
+        toast({
+          title: "Erreur",
+          description: detail ?? "Impossible de générer le quiz.",
+          variant: "destructive",
+        });
       },
     },
   });
@@ -140,14 +168,30 @@ export function QuizList() {
                       id="count"
                       type="number"
                       min={3}
-                      max={15}
+                      max={maxQuestions}
                       value={count}
-                      onChange={(e) => setCount(Number(e.target.value))}
+                      onChange={(e) =>
+                        setCount(Math.min(maxQuestions, Math.max(3, Number(e.target.value))))
+                      }
                       className="mt-1"
                       data-testid="input-count"
                     />
                   </div>
                 </div>
+                {!isPremium && (
+                  <Link href="/premium">
+                    <a
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-accent text-xs hover-elevate active-elevate-2"
+                      data-testid="link-premium-upsell"
+                    >
+                      <Crown className="w-4 h-4 text-primary" />
+                      <span>
+                        Plan gratuit : 2 quiz/jour, {maxQuestions} questions max.
+                        <span className="font-semibold text-primary"> Passe à Premium</span>
+                      </span>
+                    </a>
+                  </Link>
+                )}
                 <Button
                   onClick={handleGenerate}
                   disabled={!topic.trim() || generate.isPending}

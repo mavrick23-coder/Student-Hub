@@ -27,9 +27,72 @@ export interface CreateAnthropicConversationBody {
   title: string;
 }
 
+export type SendAnthropicMessageBodyImageMediaType =
+  (typeof SendAnthropicMessageBodyImageMediaType)[keyof typeof SendAnthropicMessageBodyImageMediaType];
+
+export const SendAnthropicMessageBodyImageMediaType = {
+  "image/png": "image/png",
+  "image/jpeg": "image/jpeg",
+  "image/gif": "image/gif",
+  "image/webp": "image/webp",
+} as const;
+
 export interface SendAnthropicMessageBody {
   content: string;
+  imageBase64?: string;
+  imageMediaType?: SendAnthropicMessageBodyImageMediaType;
 }
+
+export interface SignupBody {
+  email: string;
+  password: string;
+  name: string;
+}
+
+export interface LoginBody {
+  email: string;
+  password: string;
+}
+
+export type AuthUserPlan = (typeof AuthUserPlan)[keyof typeof AuthUserPlan];
+
+export const AuthUserPlan = {
+  free: "free",
+  premium: "premium",
+} as const;
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  name: string;
+  plan: AuthUserPlan;
+}
+
+export interface AuthUsage {
+  messagesToday: number;
+  quizzesToday: number;
+  maxMessages?: number | null;
+  maxQuizzes?: number | null;
+  maxQuestionsPerQuiz?: number | null;
+}
+
+export type CurrentUserPlan =
+  (typeof CurrentUserPlan)[keyof typeof CurrentUserPlan];
+
+export const CurrentUserPlan = {
+  free: "free",
+  premium: "premium",
+} as const;
+
+export interface CurrentUser {
+  id: number;
+  email: string;
+  name: string;
+  plan: CurrentUserPlan;
+  usage: AuthUsage;
+}
+
+export type CurrentUserOrNull = CurrentUser | null;
 
 export interface AnthropicConversationWithMessages {
   id: number;

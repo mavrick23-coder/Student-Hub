@@ -18,7 +18,89 @@ tags:
     description: Agenda items (homework, exams, school events)
   - name: stats
     description: Dashboard summaries
+  - name: auth
+    description: Authentication and account
 paths:
+  /auth/signup:
+    post:
+      operationId: signup
+      tags: [auth]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "204":
+          description: Logged out
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user (or null if not logged in)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUserOrNull"
+  /auth/upgrade:
+    post:
+      operationId: upgradePlan
+      tags: [auth]
+      summary: Upgrade to Premium plan
+      responses:
+        "200":
+          description: Upgraded user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+  /auth/downgrade:
+    post:
+      operationId: downgradePlan
+      tags: [auth]
+      summary: Downgrade to Free plan
+      responses:
+        "200":
+          description: Downgraded user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
   /healthz:
     get:
       operationId: healthCheck
@@ -444,8 +526,96 @@ components:
       properties:
         content:
           type: string
+        imageBase64:
+          type: string
+        imageMediaType:
+          type: string
+          enum: [image/png, image/jpeg, image/gif, image/webp]
       required:
         - content
+    SignupBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+      required:
+        - email
+        - password
+        - name
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        plan:
+          type: string
+          enum: [free, premium]
+      required:
+        - id
+        - email
+        - name
+        - plan
+    AuthUsage:
+      type: object
+      properties:
+        messagesToday:
+          type: integer
+        quizzesToday:
+          type: integer
+        maxMessages:
+          type: integer
+          nullable: true
+        maxQuizzes:
+          type: integer
+          nullable: true
+        maxQuestionsPerQuiz:
+          type: integer
+          nullable: true
+      required:
+        - messagesToday
+        - quizzesToday
+    CurrentUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        plan:
+          type: string
+          enum: [free, premium]
+        usage:
+          $ref: "#/components/schemas/AuthUsage"
+      required:
+        - id
+        - email
+        - name
+        - plan
+        - usage
+    CurrentUserOrNull:
+      nullable: true
+      allOf:
+        - $ref: "#/components/schemas/CurrentUser"
     AnthropicConversationWithMessages:
       type: object
       properties:

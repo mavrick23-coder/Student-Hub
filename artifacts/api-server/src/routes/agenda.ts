@@ -5,12 +5,16 @@ import { CreateAgendaItemBody, UpdateAgendaItemBody } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
-router.get("/", async (_req, res) => {
-  const rows = await db.select().from(agendaItems).orderBy(asc(agendaItems.dueDate));
+router.get("/", async (req, res) => {
+  const rows = await db
+    .select()
+    .from(agendaItems)
+    .where(eq(agendaItems.userId, req.user!.id))
+    .orderBy(asc(agendaItems.dueDate));
   res.json(rows);
 });
 
-router.get("/upcoming", async (_req, res) => {
+router.get("/upcoming", async (req, res) => {
   const now = new Date();
   const in7Days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   const rows = await db
@@ -18,6 +22,7 @@ router.get("/upcoming", async (_req, res) => {
     .from(agendaItems)
     .where(
       and(
+        eq(agendaItems.userId, req.user!.id),
         eq(agendaItems.done, false),
         gte(agendaItems.dueDate, now),
         lte(agendaItems.dueDate, in7Days),
@@ -37,6 +42,7 @@ router.post("/", async (req, res) => {
   const [created] = await db
     .insert(agendaItems)
     .values({
+      userId: req.user!.id,
       title,
       description: description ?? null,
       subject,
@@ -68,7 +74,7 @@ router.patch("/:id", async (req, res) => {
   const [updated] = await db
     .update(agendaItems)
     .set(update)
-    .where(eq(agendaItems.id, id))
+    .where(and(eq(agendaItems.id, id), eq(agendaItems.userId, req.user!.id)))
     .returning();
   if (!updated) return res.status(404).json({ error: "Not found" });
   res.json(updated);
@@ -77,7 +83,9 @@ router.patch("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-  await db.delete(agendaItems).where(eq(agendaItems.id, id));
+  await db
+    .delete(agendaItems)
+    .where(and(eq(agendaItems.id, id), eq(agendaItems.userId, req.user!.id)));
   res.status(204).end();
 });
 
