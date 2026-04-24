@@ -10,17 +10,22 @@ import {
   Crown,
   LogOut,
   ChevronRight,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/PageHeader";
 import { NotificationToggle } from "@/components/NotificationToggle";
 import { useAuth } from "@/lib/auth";
+import { useTheme } from "@/lib/theme";
 
 export function Profil() {
   const { data: stats } = useGetDashboardStats();
   const { user, logout, refresh } = useAuth();
+  const { theme, toggle } = useTheme();
 
   const isPremium = user?.plan === "premium";
   const usage = user?.usage;
@@ -105,7 +110,7 @@ export function Profil() {
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {isPremium
                     ? "Tu profites de tout sans limite."
-                    : "4,99 €/mois — chat et quiz illimités"}
+                    : "$4.99/mois — chat et quiz illimités"}
                 </p>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0" />
@@ -178,6 +183,36 @@ export function Profil() {
             </div>
           </div>
           <NotificationToggle />
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center shrink-0">
+              {theme === "dark" ? (
+                <Moon className="w-5 h-5 text-primary" />
+              ) : (
+                <Sun className="w-5 h-5 text-primary" />
+              )}
+            </div>
+            <div className="flex-1">
+              <h3
+                className="font-bold text-sm"
+                style={{ fontFamily: "Outfit, var(--app-font-sans)" }}
+              >
+                Mode nuit
+              </h3>
+              <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                {theme === "dark"
+                  ? "Activé — confort pour les yeux le soir."
+                  : "Activé sur demande, pour le soir ou les écrans trop lumineux."}
+              </p>
+            </div>
+            <Switch
+              checked={theme === "dark"}
+              onCheckedChange={toggle}
+              data-testid="switch-dark-mode"
+            />
+          </div>
         </Card>
 
         <Button

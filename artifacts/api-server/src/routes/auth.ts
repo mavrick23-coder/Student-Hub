@@ -8,7 +8,7 @@ import {
   hashPassword,
   verifyPassword,
 } from "../lib/auth";
-import { requireAuth } from "../middlewares/auth";
+import { requireAuth, isWhitelistedPremium } from "../middlewares/auth";
 import {
   FREE_DAILY_MESSAGES,
   FREE_DAILY_QUIZZES,
@@ -56,7 +56,8 @@ function isSecure(req: import("express").Request): boolean {
 }
 
 function safeUser(u: typeof users.$inferSelect) {
-  return { id: u.id, email: u.email, name: u.name, plan: u.plan };
+  const plan = isWhitelistedPremium(u.email) ? "premium" : u.plan;
+  return { id: u.id, email: u.email, name: u.name, plan };
 }
 
 router.post("/signup", async (req, res) => {
@@ -98,14 +99,15 @@ router.get("/me", async (req, res) => {
   if (!req.user) return res.status(200).json(null);
   const messagesToday = await countMessagesToday(req.user.id);
   const quizzesToday = await countQuizzesToday(req.user.id);
+  const isPremium = req.user.plan === "premium";
   res.json({
     ...safeUser(req.user),
     usage: {
       messagesToday,
       quizzesToday,
-      maxMessages: req.user.plan === "premium" ? null : FREE_DAILY_MESSAGES,
-      maxQuizzes: req.user.plan === "premium" ? null : FREE_DAILY_QUIZZES,
-      maxQuestionsPerQuiz: req.user.plan === "premium" ? null : FREE_QUIZ_QUESTIONS,
+      maxMessages: isPremium ? null : FREE_DAILY_MESSAGES,
+      maxQuizzes: isPremium ? null : FREE_DAILY_QUIZZES,
+      maxQuestionsPerQuiz: isPremium ? null : FREE_QUIZ_QUESTIONS,
     },
   });
 });

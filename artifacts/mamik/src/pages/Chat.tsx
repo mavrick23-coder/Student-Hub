@@ -226,7 +226,7 @@ export function Chat() {
               )}
             >
               {m.role === "assistant" ? (
-                <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-2 prose-headings:my-2 prose-pre:my-2 prose-pre:bg-muted prose-code:before:hidden prose-code:after:hidden">
+                <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-2 prose-headings:my-2 prose-pre:my-2 prose-pre:bg-muted prose-pre:text-foreground prose-pre:p-3 prose-pre:rounded-xl prose-pre:overflow-x-auto prose-code:text-foreground prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em] prose-code:font-mono prose-code:before:hidden prose-code:after:hidden prose-pre:[&_code]:bg-transparent prose-pre:[&_code]:p-0 prose-pre:[&_code]:text-foreground">
                   <ReactMarkdown remarkPlugins={[remarkGfm]}>
                     {m.content || "…"}
                   </ReactMarkdown>

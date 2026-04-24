@@ -61,7 +61,7 @@ export function Premium() {
                 className="text-5xl font-extrabold"
                 style={{ fontFamily: "Outfit, var(--app-font-sans)" }}
               >
-                4,99 €
+                $4.99
               </span>
               <span className="text-base opacity-80">/mois</span>
             </div>
